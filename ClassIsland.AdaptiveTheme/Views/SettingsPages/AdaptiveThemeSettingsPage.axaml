@@ -1,0 +1,94 @@
+<ci:SettingsPageBase x:Class="ClassIsland.AdaptiveTheme.Views.SettingsPages.AdaptiveThemeSettingsPage"
+      xmlns="https://github.com/avaloniaui"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:ci="http://classisland.tech/schemas/xaml/core"
+      mc:Ignorable="d">
+    <ScrollViewer>
+        <StackPanel Spacing="12" Margin="0 0 8 0">
+            <TextBlock Text="主界面自适应配色" FontSize="20" FontWeight="SemiBold"/>
+            <TextBlock TextWrapping="Wrap"
+                       Text="主界面是浮在桌面上的透明窗口，背后换成深色软件时字就看不清。这个插件定时采样主界面背后那一块的平均亮度，按亮度在下面两套配色之间自动切换，并接管应用设置里的「背景颜色 / 背景不透明度 / 字体颜色」。停用插件后你原来的设置会自动还原。"/>
+
+            <Border BorderThickness="1"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                    CornerRadius="8"
+                    Padding="16">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="运行状态" FontWeight="SemiBold"/>
+                    <ToggleSwitch x:Name="EnabledSwitch" OnContent="启用" OffContent="停用"/>
+                    <TextBlock x:Name="StatusText" TextWrapping="Wrap" Text="正在读取…"/>
+                    <Button x:Name="RefreshButton" Content="刷新状态" Click="RefreshButton_OnClick"/>
+                </StackPanel>
+            </Border>
+
+            <Border BorderThickness="1"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                    CornerRadius="8"
+                    Padding="16">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="浅色方案" FontWeight="SemiBold"/>
+                    <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+                        <TextBlock Grid.Row="0" Text="字体颜色" VerticalAlignment="Center"/>
+                        <ColorPicker Grid.Row="0" Grid.Column="1" x:Name="LightForegroundPicker"/>
+                        <TextBlock Grid.Row="1" Text="背景颜色" VerticalAlignment="Center"/>
+                        <ColorPicker Grid.Row="1" Grid.Column="1" x:Name="LightBackgroundPicker"/>
+                        <TextBlock Grid.Row="2" Text="背景不透明度" VerticalAlignment="Center"/>
+                        <NumericUpDown Grid.Row="2" Grid.Column="1" x:Name="LightOpacityBox"
+                                       Minimum="0" Maximum="1" Increment="0.05" FormatString="0.00"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border BorderThickness="1"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                    CornerRadius="8"
+                    Padding="16">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="深色方案" FontWeight="SemiBold"/>
+                    <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+                        <TextBlock Grid.Row="0" Text="字体颜色" VerticalAlignment="Center"/>
+                        <ColorPicker Grid.Row="0" Grid.Column="1" x:Name="DarkForegroundPicker"/>
+                        <TextBlock Grid.Row="1" Text="背景颜色" VerticalAlignment="Center"/>
+                        <ColorPicker Grid.Row="1" Grid.Column="1" x:Name="DarkBackgroundPicker"/>
+                        <TextBlock Grid.Row="2" Text="背景不透明度" VerticalAlignment="Center"/>
+                        <NumericUpDown Grid.Row="2" Grid.Column="1" x:Name="DarkOpacityBox"
+                                       Minimum="0" Maximum="1" Increment="0.05" FormatString="0.00"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border BorderThickness="1"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                    CornerRadius="8"
+                    Padding="16">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="采样参数" FontWeight="SemiBold"/>
+                    <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+                        <TextBlock Grid.Row="0" Text="采样间隔(ms)" VerticalAlignment="Center"/>
+                        <NumericUpDown Grid.Row="0" Grid.Column="1" x:Name="IntervalBox"
+                                       Minimum="200" Maximum="5000" Increment="100" FormatString="0"/>
+                        <TextBlock Grid.Row="1" Text="亮度分界点" VerticalAlignment="Center"/>
+                        <NumericUpDown Grid.Row="1" Grid.Column="1" x:Name="ThresholdBox"
+                                       Minimum="0" Maximum="1" Increment="0.05" FormatString="0.00"/>
+                        <TextBlock Grid.Row="2" Text="迟滞区间" VerticalAlignment="Center"/>
+                        <NumericUpDown Grid.Row="2" Grid.Column="1" x:Name="HysteresisBox"
+                                       Minimum="0" Maximum="0.5" Increment="0.02" FormatString="0.00"/>
+                        <TextBlock Grid.Row="3" Text="稳定帧数" VerticalAlignment="Center"/>
+                        <NumericUpDown Grid.Row="3" Grid.Column="1" x:Name="StableSamplesBox"
+                                       Minimum="1" Maximum="10" Increment="1" FormatString="0"/>
+                    </Grid>
+                    <CheckBox x:Name="ExcludeSelfBox" Content="采样时把主界面自身从截屏中排除（推荐）"/>
+                    <TextBlock TextWrapping="Wrap" Opacity="0.7"
+                               Text="亮度分界点：低于这个值算深色。迟滞区间：防止在分界点附近来回切换。稳定帧数：连续多少帧判定一致才真正切换。"/>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <Button x:Name="SaveButton" Content="保存并应用" Click="SaveButton_OnClick"/>
+                <TextBlock x:Name="SavedText" VerticalAlignment="Center" Opacity="0.7"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</ci:SettingsPageBase>

@@ -1,0 +1,9 @@
+# nonk8s
+id: classisland.adaptiveTheme
+name: 主界面自适应配色
+description: 采样主界面背后的实际明暗，自动切换主界面的字体颜色、背景颜色与背景不透明度。
+entranceAssembly: "ClassIsland.AdaptiveTheme.dll"
+url: https://github.com/ct-yx/ClassIsland.AdaptiveTheme
+version: 1.0.0.0
+apiVersion: 2.1.0.0
+author: ct-yx
