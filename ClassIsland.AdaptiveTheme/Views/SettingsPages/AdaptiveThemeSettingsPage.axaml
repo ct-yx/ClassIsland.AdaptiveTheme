@@ -9,12 +9,10 @@
         <StackPanel Spacing="12" Margin="0 0 8 0">
             <TextBlock Text="主界面自适应配色" FontSize="20" FontWeight="SemiBold"/>
             <TextBlock TextWrapping="Wrap"
-                       Text="主界面是浮在桌面上的透明窗口，背后换成深色软件时字就看不清。这个插件定时采样主界面背后那一块的平均亮度，按亮度在下面两套配色之间自动切换，并接管应用设置里的「背景颜色 / 背景不透明度 / 字体颜色」。停用插件后你原来的设置会自动还原。"/>
+                       Text="主界面是浮在桌面上的透明窗口，背后换成深色软件时字就看不清。插件定时采样主界面背后那块的平均亮度，在浅色/深色两套配色之间自动切换，接管应用设置里的「背景颜色 / 背景不透明度 / 字体颜色」。写入走宿主的设置叠层，停用插件后你原来的设置会自动还原。"/>
 
-            <Border BorderThickness="1"
-                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                    CornerRadius="8"
-                    Padding="16">
+            <Border BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                    CornerRadius="8" Padding="16">
                 <StackPanel Spacing="10">
                     <TextBlock Text="运行状态" FontWeight="SemiBold"/>
                     <ToggleSwitch x:Name="EnabledSwitch" OnContent="启用" OffContent="停用"/>
@@ -23,10 +21,25 @@
                 </StackPanel>
             </Border>
 
-            <Border BorderThickness="1"
-                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                    CornerRadius="8"
-                    Padding="16">
+            <Border BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                    CornerRadius="8" Padding="16">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="起始配置" FontWeight="SemiBold"/>
+                    <TextBlock TextWrapping="Wrap" Opacity="0.7"
+                               Text="第一次启用时会自动读一遍你现在的主界面配置：当前这套原样留作其中一个方案，另一套按亮度翻转生成，不透明度也一并记下。想重新生成就点下面这个按钮。"/>
+                    <Grid ColumnDefinitions="120,*" RowDefinitions="Auto" RowSpacing="8">
+                        <TextBlock Text="预设" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                            <ComboBox x:Name="PresetBox" Width="260"/>
+                            <Button x:Name="ApplyPresetButton" Content="套用预设" Click="ApplyPresetButton_OnClick"/>
+                        </StackPanel>
+                    </Grid>
+                    <Button x:Name="SeedButton" Content="从当前配置重新生成" Click="SeedButton_OnClick"/>
+                </StackPanel>
+            </Border>
+
+            <Border BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                    CornerRadius="8" Padding="16">
                 <StackPanel Spacing="10">
                     <TextBlock Text="浅色方案" FontWeight="SemiBold"/>
                     <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
@@ -41,10 +54,8 @@
                 </StackPanel>
             </Border>
 
-            <Border BorderThickness="1"
-                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                    CornerRadius="8"
-                    Padding="16">
+            <Border BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                    CornerRadius="8" Padding="16">
                 <StackPanel Spacing="10">
                     <TextBlock Text="深色方案" FontWeight="SemiBold"/>
                     <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
@@ -59,10 +70,27 @@
                 </StackPanel>
             </Border>
 
-            <Border BorderThickness="1"
-                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                    CornerRadius="8"
-                    Padding="16">
+            <Border BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                    CornerRadius="8" Padding="16">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="不透明度" FontWeight="SemiBold"/>
+                    <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto" RowSpacing="8">
+                        <TextBlock Grid.Row="0" Text="取值方式" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="0" Grid.Column="1" x:Name="OpacityModeBox" SelectedIndex="0" Width="260">
+                            <ComboBoxItem Content="跟随各方案"/>
+                            <ComboBoxItem Content="固定为原值"/>
+                        </ComboBox>
+                        <TextBlock Grid.Row="1" Text="固定值" VerticalAlignment="Center"/>
+                        <NumericUpDown Grid.Row="1" Grid.Column="1" x:Name="PinnedOpacityBox"
+                                       Minimum="0" Maximum="1" Increment="0.05" FormatString="0.00"/>
+                    </Grid>
+                    <TextBlock TextWrapping="Wrap" Opacity="0.7"
+                               Text="选「固定为原值」时，切换配色不会动不透明度，一直用你原来设的那个值（初始化时已读入，可以在这里改）。"/>
+                </StackPanel>
+            </Border>
+
+            <Border BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                    CornerRadius="8" Padding="16">
                 <StackPanel Spacing="10">
                     <TextBlock Text="采样参数" FontWeight="SemiBold"/>
                     <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
@@ -80,8 +108,6 @@
                                        Minimum="1" Maximum="10" Increment="1" FormatString="0"/>
                     </Grid>
                     <CheckBox x:Name="ExcludeSelfBox" Content="采样时把主界面自身从截屏中排除（推荐）"/>
-                    <TextBlock TextWrapping="Wrap" Opacity="0.7"
-                               Text="亮度分界点：低于这个值算深色。迟滞区间：防止在分界点附近来回切换。稳定帧数：连续多少帧判定一致才真正切换。"/>
                 </StackPanel>
             </Border>
 

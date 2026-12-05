@@ -9,6 +9,15 @@ namespace ClassIsland.AdaptiveTheme.Services;
 /// 用叠层而不是直接写值，插件停用后用户原来的设置会自动还原。
 /// 宿主类型不在插件可引用的程序集里，只能按类型名反射。
 /// </summary>
+/// <summary>宿主当前的主界面外观。</summary>
+internal readonly record struct CurrentAppearance(
+    bool HasCustomBackground,
+    Color Background,
+    double Opacity,
+    bool HasCustomForeground,
+    Color Foreground,
+    int ThemeMode);
+
 internal sealed class SettingsOverlayBridge
 {
     private const string ServiceTypeName = "ClassIsland.Services.SettingsService";
@@ -35,6 +44,53 @@ internal sealed class SettingsOverlayBridge
         {
             Resolve();
             return _service != null && _add != null && _remove != null;
+        }
+    }
+
+    /// <summary>
+    /// 读出宿主当前的主界面外观配置，用于生成两套方案。
+    /// 读不到返回 null。
+    /// </summary>
+    public CurrentAppearance? ReadCurrent()
+    {
+        if (!IsAvailable)
+        {
+            return null;
+        }
+
+        try
+        {
+            var settings = _service!.GetType()
+                .GetProperty("Settings", BindingFlags.Public | BindingFlags.Instance)?
+                .GetValue(_service);
+            if (settings == null)
+            {
+                return null;
+            }
+
+            var type = settings.GetType();
+            object? Get(string name) => type.GetProperty(name, BindingFlags.Public | BindingFlags.Instance)?.GetValue(settings);
+
+            var hasBackground = Get("IsCustomBackgroundColorEnabled") as bool? ?? false;
+            var hasForeground = Get("IsCustomForegroundColorEnabled") as bool? ?? false;
+            var opacity = Get("Opacity") as double? ?? 0.5;
+            var themeMode = Get("Theme") as int? ?? 2;
+
+            var background = hasBackground
+                ? Get("BackgroundColor") as Color? ?? Colors.White
+                : themeMode == 1
+                    ? Color.FromRgb(0x1F, 0x1F, 0x1F)
+                    : Colors.White;
+
+            var foreground = hasForeground
+                ? Get("CustomForegroundColor") as Color? ?? Colors.Black
+                : PaletteDeriver.SuggestForeground(background);
+
+            return new CurrentAppearance(hasBackground, background, opacity, hasForeground, foreground, themeMode);
+        }
+        catch
+        {
+            return null;
         }
     }
 

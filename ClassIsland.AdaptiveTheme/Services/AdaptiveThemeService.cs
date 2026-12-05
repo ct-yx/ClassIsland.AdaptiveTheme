@@ -51,6 +51,12 @@ public sealed class AdaptiveThemeService
             return;
         }
 
+        // 第一次启用：先读宿主现有配置，据此生成两套方案
+        if (!Settings.HasSeeded)
+        {
+            SeedFromCurrent();
+        }
+
         // 定时器必须在 UI 线程上创建，所以放到 Start 里
         _timer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(ClampInterval(Settings.SampleIntervalMs)),
             DispatcherPriority.Background, OnTick);
@@ -72,6 +78,27 @@ public sealed class AdaptiveThemeService
         _candidateDark = null;
         _candidateCount = 0;
         Raise();
+    }
+
+    /// <summary>
+    /// 读取宿主当前的外观配置，生成两套方案，并把当前不透明度记下来备用于「固定为原值」。
+    /// </summary>
+    public bool SeedFromCurrent()
+    {
+        var current = _bridge.ReadCurrent();
+        if (current == null)
+        {
+            return false;
+        }
+
+        var (light, dark) = PaletteDeriver.FromCurrent(current.Value);
+        Settings.Light = light;
+        Settings.Dark = dark;
+        Settings.PinnedOpacity = current.Value.Opacity;
+        Settings.HasSeeded = true;
+        Save();
+        Raise();
+        return true;
     }
 
     public void Save()
@@ -180,7 +207,10 @@ public sealed class AdaptiveThemeService
     private void Apply(bool isDark)
     {
         var palette = isDark ? Settings.Dark : Settings.Light;
-        _bridge.Apply(palette.ForegroundColor, palette.BackgroundColor, palette.BackgroundOpacity);
+        var opacity = Settings.OpacityMode == OpacityMode.PinOriginal
+            ? Settings.PinnedOpacity
+            : palette.BackgroundOpacity;
+        _bridge.Apply(palette.ForegroundColor, palette.BackgroundColor, opacity);
         _appliedDark = isDark;
         _candidateDark = null;
         _candidateCount = 0;

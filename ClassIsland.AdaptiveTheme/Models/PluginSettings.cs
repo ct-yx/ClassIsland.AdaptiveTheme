@@ -2,6 +2,16 @@ using Avalonia.Media;
 
 namespace ClassIsland.AdaptiveTheme.Models;
 
+/// <summary>背景不透明度怎么取值。</summary>
+public enum OpacityMode
+{
+    /// <summary>两套方案各用各的不透明度。</summary>
+    FollowPalette = 0,
+
+    /// <summary>固定用开启插件时读到的那一个值，切换配色时不动。</summary>
+    PinOriginal = 1
+}
+
 /// <summary>
 /// 一套配色：字体颜色 + 背景颜色 + 背景不透明度。
 /// 颜色用 #AARRGGBB 字符串存，避免 JSON 序列化 Avalonia 结构体。
@@ -34,6 +44,15 @@ public class PaletteSettings
 public class PluginSettings
 {
     public bool IsEnabled { get; set; } = true;
+
+    /// <summary>是否已经用宿主现有配置初始化过两套方案。</summary>
+    public bool HasSeeded { get; set; }
+
+    /// <summary>背景不透明度取值方式。</summary>
+    public OpacityMode OpacityMode { get; set; } = OpacityMode.FollowPalette;
+
+    /// <summary>PinOriginal 时使用的固定不透明度，初始化时取自宿主原值。</summary>
+    public double PinnedOpacity { get; set; } = 0.75;
 
     public PaletteSettings Light { get; set; } = new()
     {
