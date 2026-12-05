@@ -14,8 +14,8 @@ public sealed class AdaptiveThemeService
         WriteIndented = true
     };
 
-    private readonly DispatcherTimer _timer;
     private readonly SettingsOverlayBridge _bridge = new();
+    private DispatcherTimer? _timer;
     private readonly string _settingsPath;
 
     private bool? _appliedDark;
@@ -31,7 +31,7 @@ public sealed class AdaptiveThemeService
 
     public bool? AppliedDark => _appliedDark;
 
-    public bool IsRunning => _timer.IsEnabled;
+    public bool IsRunning => _timer?.IsEnabled ?? false;
 
     /// <summary>宿主是否提供了可用的设置叠层接口。</summary>
     public bool CanOverrideSettings => _bridge.IsAvailable;
@@ -42,9 +42,6 @@ public sealed class AdaptiveThemeService
     {
         _settingsPath = Path.Combine(configFolder, "Settings.json");
         Settings = Load();
-        _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(ClampInterval(Settings.SampleIntervalMs)),
-            DispatcherPriority.Background, OnTick);
-        _timer.Stop();
     }
 
     public void Start()
@@ -53,6 +50,10 @@ public sealed class AdaptiveThemeService
         {
             return;
         }
+
+        // 定时器必须在 UI 线程上创建，所以放到 Start 里
+        _timer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(ClampInterval(Settings.SampleIntervalMs)),
+            DispatcherPriority.Background, OnTick);
 
         _timer.Interval = TimeSpan.FromMilliseconds(ClampInterval(Settings.SampleIntervalMs));
         if (!_timer.IsEnabled)
@@ -65,7 +66,7 @@ public sealed class AdaptiveThemeService
 
     public void Stop()
     {
-        _timer.Stop();
+        _timer?.Stop();
         _bridge.Clear();
         _appliedDark = null;
         _candidateDark = null;
@@ -88,7 +89,11 @@ public sealed class AdaptiveThemeService
     /// <summary>设置页改完参数后调用：重设间隔并立刻按新配色重新判定。</summary>
     public void ApplyNow()
     {
-        _timer.Interval = TimeSpan.FromMilliseconds(ClampInterval(Settings.SampleIntervalMs));
+        if (_timer != null)
+        {
+            _timer.Interval = TimeSpan.FromMilliseconds(ClampInterval(Settings.SampleIntervalMs));
+        }
+
         _appliedDark = null;
         _candidateDark = null;
         _candidateCount = 0;
