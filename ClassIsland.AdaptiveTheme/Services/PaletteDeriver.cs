@@ -17,12 +17,29 @@ internal static class PaletteDeriver
             ? Color.FromRgb(0xF2, 0xF2, 0xF2)
             : Color.FromRgb(0x1B, 0x1B, 0x1B);
 
-    /// <summary>保持色相饱和度，把明度翻过来（并夹在 0.06~0.94，避免纯黑纯白太硬）。</summary>
+    /// <summary>
+    /// 把明度翻过来（夹在 0.06~0.94，避免纯黑纯白太硬）。
+    /// 亮度是通道的线性组合，所以朝黑/白线性插值就能精确落到目标亮度，还顺带保住了色相。
+    /// </summary>
     public static Color FlipLightness(Color color)
     {
-        var hsl = color.ToHsl();
-        hsl.L = Math.Clamp(1 - hsl.L, 0.06, 0.94);
-        return hsl.ToRgb();
+        var r = color.R / 255.0;
+        var g = color.G / 255.0;
+        var b = color.B / 255.0;
+
+        var current = Luminance(color);
+        var target = Math.Clamp(1 - current, 0.06, 0.94);
+        var towardsWhite = target > current;
+        var end = towardsWhite ? 1.0 : 0.0;
+        var span = towardsWhite ? 1 - current : current;
+        var t = span <= 1e-6 ? 0 : Math.Abs(target - current) / span;
+
+        double Mix(double channel) => channel + (end - channel) * t;
+
+        return Color.FromRgb(
+            (byte)Math.Round(Math.Clamp(Mix(r), 0, 1) * 255),
+            (byte)Math.Round(Math.Clamp(Mix(g), 0, 1) * 255),
+            (byte)Math.Round(Math.Clamp(Mix(b), 0, 1) * 255));
     }
 
     public static (PaletteSettings Light, PaletteSettings Dark) FromCurrent(CurrentAppearance current)
